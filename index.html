@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #1a1a2e;
+        color: #fff;
+        display: flex;
+        justify-content: center;
+        padding-top: 50px;
+    }
+
+    .container {
+        background: #16213e;
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        width: 100%;
+        max-width: 400px;
+    }
+
+    h2 {
+        text-align: center;
+        color: #4db8ff;
+        margin-bottom: 20px;
+    }
+
+    .input-group {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    input {
+        flex: 1;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        background: #0f3460;
+        color: white;
+        outline: none;
+    }
+
+    #addBtn {
+        padding: 10px 20px;
+        background: #4db8ff;
+        border: none;
+        color: white;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: 0.3s;
+    }
+
+    #addBtn:hover {
+        background: #37a2eb;
+        transform: translateY(-2px);
+    }
+
+    ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    li {
+        background: #0f3460;
+        margin-bottom: 10px;
+        padding: 12px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: 0.2s;
+    }
+
+    li:hover {
+        background: #1a1a2e;
+    }
+
+    .completed span {
+        text-decoration: line-through;
+        opacity: 0.5;
+    }
+
+    .done-btn {
+        background: none;
+        border: none;
+        color: #4db8ff;
+        font-size: 1.2rem;
+        cursor: pointer;
+        margin-right: 10px;
+    }
+
+    .actions button {
+        margin-left: 5px;
+        padding: 5px 10px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.8rem;
+    }
+
+    .edit-btn { background: #f0a500; color: white; }
+    .delete-btn { background: #e94560; color: white; }
+</style>
+</head>
+
+
+
+
+<body>
+    <div class="container">
+    <h2>Task Master</h2>
+    <div class="input-group">
+        <input type="text" id="taskInput" placeholder="Add a new task...">
+        <button id="addBtn">Add Task</button>
+    </div>
+    <ul id="taskList"></ul>
+</div>
+
+
+
+
+<script>
+let taskInput = document.getElementById('taskInput');
+let addBtn = document.getElementById('addBtn');
+let taskList = document.getElementById('taskList');
+
+let taskNames = JSON.parse(localStorage.getItem('names')) || [];
+let taskStatus = JSON.parse(localStorage.getItem('status')) || [];
+
+renderTasks();
+
+function renderTasks() {
+    taskList.innerHTML = ""; 
+    
+    for (let i = 0; i < taskNames.length; i++) {
+        let li = document.createElement('li');
+        if (taskStatus[i]) li.classList.add('completed');
+
+        li.innerHTML = `
+            <div style="display:flex; align-items:center;">
+                <button class="done-btn">${taskStatus[i] ? '✔️' : '◦'}</button>
+                <span>${taskNames[i]}</span>
+            </div>
+            <div class="actions">
+                <button class="edit-btn" onclick="editTask(${i})">Edit</button>
+                <button class="delete-btn" onclick="deleteTask(${i})">Delete</button>
+            </div>
+        `;
+        
+        let doneBtn = li.querySelector('.done-btn');
+        doneBtn.onclick = function() {
+            taskStatus[i] = !taskStatus[i];
+            saveAndRefresh();
+        };
+
+        taskList.appendChild(li);
+    }
+}
+
+function addTask() {
+    let text = taskInput.value.trim();
+    if (text === "") return;
+
+    taskNames.push(text);
+    taskStatus.push(false);
+    
+    taskInput.value = "";
+    saveAndRefresh();
+}
+
+function deleteTask(index) {
+    taskNames.splice(index, 1);
+    taskStatus.splice(index, 1);
+    saveAndRefresh();
+}
+
+function editTask(index) {
+    let newText = prompt("Edit task:", taskNames[index]);
+    if (newText !== null && newText.trim() !== "") {
+        taskNames[index] = newText;
+        saveAndRefresh();
+    }
+}
+
+function saveAndRefresh() {
+    localStorage.setItem('names', JSON.stringify(taskNames));
+    localStorage.setItem('status', JSON.stringify(taskStatus));
+    renderTasks();
+}
+
+addBtn.onclick = addTask;
+
+
+
+</script>
+</body>
+</html>
